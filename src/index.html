@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>播刻 · 播客剪辑</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="播刻首页">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-13v8m4-11v14"/></svg></span>
+        <span>播刻</span>
+      </a>
+      <span class="top-divider"></span>
+      <input id="projectName" class="project-name" value="未命名播客" aria-label="工程名称">
+      <span class="top-spacer"></span>
+      <button id="openProject" class="button button-quiet" title="打开播刻工程">打开工程</button>
+      <button id="saveProject" class="button button-quiet" title="保存为播刻工程文件">保存工程</button>
+      <button id="exportButton" class="button button-primary" disabled><span class="button-icon">↓</span> 导出音频</button>
+      <input id="projectFile" type="file" accept=".podcut.json,.json,application/json" hidden>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <section class="panel-section source-section">
+          <div class="section-heading"><div><span class="section-kicker">01 · SOURCE</span><h2>主音频</h2></div><span id="sourceStatus" class="status-pill">等待导入</span></div>
+          <label id="sourceDrop" class="dropzone" for="sourceFile">
+            <span class="upload-icon"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5"/></svg></span>
+            <strong>导入录音</strong>
+            <span>拖入音频，或点击浏览文件</span>
+            <small>MP3 · M4A · WAV · AAC · FLAC · OGG</small>
+          </label>
+          <input id="sourceFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus" hidden>
+          <div id="sourceCard" class="media-card is-empty">
+            <div id="sourceArt" class="media-art"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2M6 21a3 2.5 0 1 0 0-5 3 2.5 0 0 0 0 5Zm11-2a3 2.5 0 1 0 0-5 3 2.5 0 0 0 0 5Z"/></svg></div>
+            <div class="media-meta"><strong id="sourceName">还没有音频</strong><span id="sourceDetails">导入后开始制作</span></div>
+            <button id="replaceSource" class="icon-button" title="更换主音频" aria-label="更换主音频">＋</button>
+          </div>
+          <div id="sourceProgressWrap" class="progress-wrap hidden"><div class="progress-track"><span id="sourceProgress"></span></div><span id="sourceProgressLabel">正在载入…</span></div>
+        </section>
+
+        <section class="panel-section transcription-section">
+          <div class="section-heading"><div><span class="section-kicker">02 · TRANSCRIPT</span><h2>语音转文字</h2></div><button id="asrSettings" class="icon-button small" title="转写服务设置" aria-label="转写服务设置"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 1.7-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.4v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L8 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.7v-2.4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L8 8.6l1.7-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.4v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.7 1.7-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></div>
+          <p class="section-copy">识别为带时间戳的文字。选中词句即可从成片中剪掉。</p>
+          <button id="transcribeButton" class="button button-accent button-wide" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>开始识别</span></button>
+          <div id="asrHint" class="helper-note">默认使用本机 Whisper small，音频不会上传；首次识别可能需要几分钟。</div>
+        </section>
+
+        <section class="panel-section music-section">
+          <div class="section-heading"><div><span class="section-kicker">03 · BACKGROUND</span><h2>背景音乐</h2></div><label class="switch" title="启用背景音乐"><input id="musicEnabled" type="checkbox"><span></span></label></div>
+          <label id="musicDrop" class="music-drop" for="musicFile"><span class="music-add">＋</span><span><strong>添加音乐</strong><small>选择一首背景音乐</small></span></label>
+          <input id="musicFile" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus" hidden>
+          <div id="musicCard" class="music-card hidden">
+            <div class="music-card-top"><div class="music-cover"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 9l11-2M6 21a3 2.5 0 1 0 0-5 3 2.5 0 0 0 0 5Zm11-2a3 2.5 0 1 0 0-5 3 2.5 0 0 0 0 5Z"/></svg></div><div class="music-meta"><strong id="musicName">音乐文件</strong><span id="musicDuration">00:00</span></div><button id="removeMusic" class="icon-button" title="移除音乐" aria-label="移除音乐">×</button></div>
+            <label class="control-label" for="musicVolume"><span>背景音量</span><span id="volumeLabel">12%</span></label>
+            <input id="musicVolume" class="range" type="range" min="0" max="40" value="12">
+            <div class="fade-grid"><label>渐入（秒）<input id="fadeIn" type="number" min="0" max="60" step="0.5" value="1.5"></label><label>渐出（秒）<input id="fadeOut" type="number" min="0" max="60" step="0.5" value="2"></label></div>
+            <label class="check-row"><input id="musicLoop" type="checkbox" checked><span class="custom-check"></span><span>循环铺满成片</span></label>
+          </div>
+          <p id="musicHint" class="section-copy music-hint">音乐会自动铺满成片，并按设定渐入、渐出。</p>
+        </section>
+        <footer class="sidebar-footer"><span class="privacy-dot"></span><span>本地剪辑 · 文件留在此电脑</span><button id="helpButton" class="text-button">使用说明</button></footer>
+      </aside>
+
+      <main class="editor">
+        <div class="editor-toolbar">
+          <div class="editor-title"><span class="editor-icon"><svg viewBox="0 0 24 24"><path d="M4 6h2m3 0h11M4 12h2m3 0h11M4 18h2m3 0h11"/></svg></span><div><h1>文字剪辑</h1><p>选中需要删除的内容，剪辑会同步到音频</p></div></div>
+          <div class="toolbar-actions"><span id="cutCount" class="cut-count">尚未识别</span><button id="deleteSelection" class="button button-danger" disabled><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>删除所选文字</button><button id="undoCuts" class="button button-quiet" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a6 6 0 0 1 0 12h-2"/></svg>恢复</button></div>
+        </div>
+        <section class="wave-panel">
+          <div class="wave-head"><div><span class="wave-label">音频波形</span><span id="timelineDuration" class="wave-duration">00:00</span></div><div class="wave-legend"><span><i class="legend-main"></i>主音频</span><span id="musicLegend" class="hidden"><i class="legend-music"></i>背景音乐</span></div></div>
+          <div class="wave-canvas-wrap"><canvas id="waveform" aria-label="音频波形"></canvas><div id="waveEmpty" class="wave-empty">导入音频后显示波形</div><div id="wavehead" class="wavehead hidden"></div></div>
+          <div class="wave-scale"><span>00:00</span><span id="waveMid">00:00</span><span id="waveEnd">00:00</span></div>
+        </section>
+        <div class="transcript-heading"><div><h2>识别文本</h2><span id="transcriptMeta">导入音频后开始转写</span></div><span class="selection-tip">拖选文字 · Backspace 删除</span></div>
+        <section id="transcriptScroll" class="transcript-scroll">
+          <div id="emptyTranscript" class="empty-transcript"><div class="empty-symbol"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg></div><h3>让录音变成可剪辑的文字</h3><p>导入一段录音并开始识别，选中不需要的词句就能从音频里同步剪除。</p><button id="emptyImport" class="button button-accent">导入音频</button></div>
+          <div id="transcriptList" class="transcript-list hidden"></div>
+        </section>
+        <footer class="transport">
+          <button id="playButton" class="play-button" disabled aria-label="播放"><svg id="playIcon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg></button>
+          <div class="transport-body"><div class="transport-times"><span id="currentTime">00:00</span><span id="totalTime">00:00</span></div><input id="seekRange" type="range" min="0" max="1000" value="0" disabled aria-label="播放进度"></div>
+          <button id="speedButton" class="speed-button">1.0×</button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="settingsDialog" class="modal">
+    <form id="settingsForm" method="dialog">
+      <div class="modal-head"><div><span class="section-kicker">TRANSCRIPTION</span><h2>转写服务设置</h2></div><button class="icon-button modal-close" value="cancel" aria-label="关闭">×</button></div>
+      <p class="modal-copy">默认使用播刻随附的本地 Whisper small 模型，音频不会离开此电脑。也可以切换到兼容 OpenAI 的在线接口。</p>
+      <label class="field-label">识别方式<select id="transcribeMode"><option value="local">本地 Whisper（离线）</option><option value="remote">在线 API</option></select></label>
+      <label class="field-label">转写 API 地址<input id="apiEndpoint" type="url" placeholder="https://api.openai.com/v1/audio/transcriptions" autocomplete="url"></label>
+      <label class="field-label">模型名称<input id="apiModel" type="text" placeholder="whisper-1" autocomplete="off"></label>
+      <label class="field-label">API Key（留空表示不需要）<input id="apiKey" type="password" autocomplete="off" placeholder="仅保存在当前运行期间"></label>
+      <label class="field-label">语言<input id="apiLanguage" type="text" value="zh" placeholder="zh / en / 留空自动检测"></label>
+      <div class="privacy-callout"><span class="callout-icon">i</span><span>使用云端服务时，点击“开始识别”会把录音发送到上述地址。API Key 仅保存在内存中，不写入工程文件。</span></div>
+      <div class="modal-actions"><button class="button button-quiet" value="cancel">取消</button><button id="saveSettings" class="button button-primary" value="default">保存设置</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="exportDialog" class="modal export-modal">
+    <div class="modal-head"><div><span class="section-kicker">RENDER</span><h2>正在导出成片</h2></div><button id="cancelExport" class="icon-button modal-close" aria-label="取消导出">×</button></div>
+    <p id="exportStatus" class="modal-copy">正在准备音频…</p><div class="progress-track export-progress"><span id="exportProgress"></span></div><span id="exportPercent" class="export-percent">0%</span>
+  </dialog>
+
+  <dialog id="helpDialog" class="modal help-modal">
+    <form method="dialog"><div class="modal-head"><div><span class="section-kicker">QUICK GUIDE</span><h2>快速使用</h2></div><button class="icon-button modal-close" value="close" aria-label="关闭">×</button></div>
+      <ol class="guide-list"><li><strong>导入主音频</strong><span>选择 MP3、M4A、WAV 等常见音频，应用会在本机解码。</span></li><li><strong>连接转写服务</strong><span>填写本地 Whisper 的兼容接口，或填入云端服务地址与 API Key。云端识别会上传音频。</span></li><li><strong>按文字剪辑</strong><span>拖选文字，按 Backspace/Delete，或点“删除所选文字”。删除的词句会从最终音频中剪掉。</span></li><li><strong>设置背景音乐</strong><span>添加音乐，调整音量、渐入渐出时间，并决定是否循环铺满整段成片。</span></li><li><strong>导出成片</strong><span>导出为 16-bit WAV 音频。导出前会按原录音顺序拼接保留的文字片段。</span></li></ol>
+      <div class="modal-actions"><button class="button button-primary" value="close">知道了</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
